@@ -64,8 +64,7 @@ struct ElfStrTab : ElfSection<Abi> {
     Res<Str> string(usize off) const {
         if (off == 0)
             return Ok(Str{""});
-        return try$(Io::BScan{this->data}
-                        .peek(off))
+        return try$(Io::BScan{this->data}.peek(off))
             .nextCStr();
     }
 };

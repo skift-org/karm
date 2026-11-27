@@ -15,4 +15,3 @@ test$("properties-numeric-value") {
 }
 
 } // namespace Karm::Icu
-

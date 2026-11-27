@@ -38,7 +38,6 @@ export constexpr Str PATH_SEPARATOR = "\\";
 #    error "Unknown path separator"
 #endif
 
-
 export enum struct Whence {
     BEGIN,
     CURRENT,

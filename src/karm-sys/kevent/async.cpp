@@ -116,80 +116,110 @@ struct DarwinSched :
     }
 
     Async::Task<usize> readAsync(Rc<Fd> fd, MutBytes buf, Async::CancellationToken ct) override {
-        co_trya$(waitForAsync({
-            .ident = (u64)co_try$(Posix::ensurePosixFd(fd))->_raw,
-            .filter = EVFILT_READ,
-            .flags = EV_ADD | EV_ONESHOT,
-            .fflags = 0,
-            .data = 0,
-            .udata = 0,
-            .ext = {},
-        }, ct));
+        co_trya$(
+            waitForAsync(
+                {
+                    .ident = (u64)co_try$(Posix::ensurePosixFd(fd))->_raw,
+                    .filter = EVFILT_READ,
+                    .flags = EV_ADD | EV_ONESHOT,
+                    .fflags = 0,
+                    .data = 0,
+                    .udata = 0,
+                    .ext = {},
+                },
+                ct
+            )
+        );
         co_return Ok(co_try$(fd->read(buf)));
     }
 
     Async::Task<usize> writeAsync(Rc<Fd> fd, Bytes buf, Async::CancellationToken ct) override {
-        co_trya$(waitForAsync({
-            .ident = (u64)co_try$(Posix::ensurePosixFd(fd))->_raw,
-            .filter = EVFILT_WRITE,
-            .flags = EV_ADD | EV_ONESHOT,
-            .fflags = 0,
-            .data = 0,
-            .udata = 0,
-            .ext = {},
-        }, ct));
+        co_trya$(
+            waitForAsync(
+                {
+                    .ident = (u64)co_try$(Posix::ensurePosixFd(fd))->_raw,
+                    .filter = EVFILT_WRITE,
+                    .flags = EV_ADD | EV_ONESHOT,
+                    .fflags = 0,
+                    .data = 0,
+                    .udata = 0,
+                    .ext = {},
+                },
+                ct
+            )
+        );
         co_return Ok(co_try$(fd->write(buf)));
     }
 
     Async::Task<> flushAsync(Rc<Fd> fd, Async::CancellationToken ct) override {
-        co_trya$(waitForAsync({
-            .ident = (u64)co_try$(Posix::ensurePosixFd(fd))->_raw,
-            .filter = EVFILT_WRITE,
-            .flags = EV_ADD | EV_ONESHOT,
-            .fflags = 0,
-            .data = 0,
-            .udata = 0,
-            .ext = {},
-        }, ct));
+        co_trya$(
+            waitForAsync(
+                {
+                    .ident = (u64)co_try$(Posix::ensurePosixFd(fd))->_raw,
+                    .filter = EVFILT_WRITE,
+                    .flags = EV_ADD | EV_ONESHOT,
+                    .fflags = 0,
+                    .data = 0,
+                    .udata = 0,
+                    .ext = {},
+                },
+                ct
+            )
+        );
         co_return Ok(co_try$(fd->flush()));
     }
 
     Async::Task<_Accepted> acceptAsync(Rc<Fd> fd, Async::CancellationToken ct) override {
-        co_trya$(waitForAsync({
-            .ident = (u64)co_try$(Posix::ensurePosixFd(fd))->_raw,
-            .filter = EVFILT_READ,
-            .flags = EV_ADD | EV_ONESHOT,
-            .fflags = 0,
-            .data = 0,
-            .udata = 0,
-            .ext = {},
-        }, ct));
+        co_trya$(
+            waitForAsync(
+                {
+                    .ident = (u64)co_try$(Posix::ensurePosixFd(fd))->_raw,
+                    .filter = EVFILT_READ,
+                    .flags = EV_ADD | EV_ONESHOT,
+                    .fflags = 0,
+                    .data = 0,
+                    .udata = 0,
+                    .ext = {},
+                },
+                ct
+            )
+        );
         co_return Ok(co_try$(fd->accept()));
     }
 
     Async::Task<_Sent> sendAsync(Rc<Fd> fd, Bytes buf, Slice<Handle> handles, SocketAddr addr, Async::CancellationToken ct) override {
-        co_trya$(waitForAsync({
-            .ident = (u64)co_try$(Posix::ensurePosixFd(fd))->_raw,
-            .filter = EVFILT_WRITE,
-            .flags = EV_ADD | EV_ONESHOT,
-            .fflags = 0,
-            .data = 0,
-            .udata = 0,
-            .ext = {},
-        }, ct));
+        co_trya$(
+            waitForAsync(
+                {
+                    .ident = (u64)co_try$(Posix::ensurePosixFd(fd))->_raw,
+                    .filter = EVFILT_WRITE,
+                    .flags = EV_ADD | EV_ONESHOT,
+                    .fflags = 0,
+                    .data = 0,
+                    .udata = 0,
+                    .ext = {},
+                },
+                ct
+            )
+        );
         co_return Ok(co_try$(fd->send(buf, handles, addr)));
     }
 
     Async::Task<_Received> recvAsync(Rc<Fd> fd, MutBytes buf, MutSlice<Handle> hnds, Async::CancellationToken ct) override {
-        co_trya$(waitForAsync({
-            .ident = (u64)co_try$(Posix::ensurePosixFd(fd))->_raw,
-            .filter = EVFILT_READ,
-            .flags = EV_ADD | EV_ONESHOT,
-            .fflags = 0,
-            .data = 0,
-            .udata = 0,
-            .ext = {},
-        }, ct));
+        co_trya$(
+            waitForAsync(
+                {
+                    .ident = (u64)co_try$(Posix::ensurePosixFd(fd))->_raw,
+                    .filter = EVFILT_READ,
+                    .flags = EV_ADD | EV_ONESHOT,
+                    .fflags = 0,
+                    .data = 0,
+                    .udata = 0,
+                    .ext = {},
+                },
+                ct
+            )
+        );
         co_return Ok(co_try$(fd->recv(buf, hnds)));
     }
 

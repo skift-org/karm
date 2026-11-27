@@ -143,21 +143,36 @@ export struct Marker {
 
     Str _name() const {
         switch (code) {
-        case NIL: return "NIL";
-        case DHT: return "DHT";
-        case JPG: return "JPG";
-        case DAC: return "DAC";
-        case SOI: return "SOI";
-        case EOI: return "EOI";
-        case SOS: return "SOS";
-        case DQT: return "DQT";
-        case DNL: return "DNL";
-        case DRI: return "DRI";
-        case DHP: return "DHP";
-        case EXP: return "EXP";
-        case COM: return "COM";
-        case TEM: return "TEM";
-        default: return "";
+        case NIL:
+            return "NIL";
+        case DHT:
+            return "DHT";
+        case JPG:
+            return "JPG";
+        case DAC:
+            return "DAC";
+        case SOI:
+            return "SOI";
+        case EOI:
+            return "EOI";
+        case SOS:
+            return "SOS";
+        case DQT:
+            return "DQT";
+        case DNL:
+            return "DNL";
+        case DRI:
+            return "DRI";
+        case DHP:
+            return "DHP";
+        case EXP:
+            return "EXP";
+        case COM:
+            return "COM";
+        case TEM:
+            return "TEM";
+        default:
+            return "";
         }
     }
 

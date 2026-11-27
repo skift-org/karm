@@ -9,10 +9,10 @@ namespace Karm::Icu {
 
 // https://unicode.org/reports/tr15/#Norm_Forms
 export struct NormForm {
-    static const NormForm NFD;
-    static const NormForm NFC;
-    static const NormForm NFKD;
-    static const NormForm NFKC;
+    static NormForm const NFD;
+    static NormForm const NFC;
+    static NormForm const NFKD;
+    static NormForm const NFKC;
 
     int _id;
 

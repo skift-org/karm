@@ -62,7 +62,7 @@ export struct Cblc : Io::BChunk {
         strike.indexSubTableArrayOffset = try$(s.nextU32be());
         try$(s.skip(4)); // indexTablesSize
         strike.numIndexSubTables = try$(s.nextU32be());
-        try$(s.skip(4)); // colorRef
+        try$(s.skip(4));  // colorRef
         try$(s.skip(24)); // hori and vert SbitLineMetrics
         strike.startGlyph = try$(s.nextU16be());
         strike.endGlyph = try$(s.nextU16be());

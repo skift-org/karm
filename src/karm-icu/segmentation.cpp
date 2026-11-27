@@ -82,8 +82,10 @@ export struct GraphemeSegmenter {
         auto indicConjunct = _indicConjunctState;
         if (current.indicConjunctBreak() == IndicConjunctBreak::CONSONANT) {
             _indicConjunctState = IndicConjunctState::AFTER_CONSONANT;
-        } else if (_indicConjunctState != IndicConjunctState::INITIAL and
-                   current.indicConjunctBreak() == IndicConjunctBreak::LINKER) {
+        } else if (
+            _indicConjunctState != IndicConjunctState::INITIAL and
+            current.indicConjunctBreak() == IndicConjunctBreak::LINKER
+        ) {
             _indicConjunctState = IndicConjunctState::AFTER_LINKER;
         } else if (current.indicConjunctBreak() != IndicConjunctBreak::EXTEND) {
             _indicConjunctState = IndicConjunctState::INITIAL;
@@ -94,11 +96,15 @@ export struct GraphemeSegmenter {
         auto emojiSequence = _emojiSequenceState;
         if (current.extendedPictographic()) {
             _emojiSequenceState = EmojiSequenceState::AFTER_EXTENDED_PICTOGRAPHIC;
-        } else if (_emojiSequenceState == EmojiSequenceState::AFTER_EXTENDED_PICTOGRAPHIC and
-                   current.graphemeClusterBreak() == GraphemeClusterBreak::EXTEND) {
+        } else if (
+            _emojiSequenceState == EmojiSequenceState::AFTER_EXTENDED_PICTOGRAPHIC and
+            current.graphemeClusterBreak() == GraphemeClusterBreak::EXTEND
+        ) {
             _emojiSequenceState = EmojiSequenceState::AFTER_EXTENDED_PICTOGRAPHIC;
-        } else if (_emojiSequenceState == EmojiSequenceState::AFTER_EXTENDED_PICTOGRAPHIC and
-                   current.graphemeClusterBreak() == GraphemeClusterBreak::ZWJ) {
+        } else if (
+            _emojiSequenceState == EmojiSequenceState::AFTER_EXTENDED_PICTOGRAPHIC and
+            current.graphemeClusterBreak() == GraphemeClusterBreak::ZWJ
+        ) {
             _emojiSequenceState = EmojiSequenceState::AFTER_ZWJ;
         } else {
             _emojiSequenceState = EmojiSequenceState::INITIAL;

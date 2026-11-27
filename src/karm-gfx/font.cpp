@@ -379,6 +379,7 @@ export struct Fontface {
     virtual ~Fontface() = default;
 
     mutable Opt<f64> _zeroAdvance = NONE;
+
     f64 zeroAdvance() const {
         if (not _zeroAdvance)
             _zeroAdvance = Some(advance(glyph('0')));

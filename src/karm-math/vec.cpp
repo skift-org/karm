@@ -70,6 +70,7 @@ union Vec2 {
     constexpr T max() const {
         return Karm::max(x, y);
     }
+
     constexpr T sum() const {
         return x + y;
     }
