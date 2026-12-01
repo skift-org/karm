@@ -8,6 +8,7 @@ export import :base.base;
 export import :base.bits;
 export import :base.bloom;
 export import :base.box;
+export import :base.bst;
 export import :base.buf;
 export import :base.bufferBuilder;
 export import :base.checked;
