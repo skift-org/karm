@@ -1,5 +1,5 @@
-export module Karm.i18n:collator;
+export module Karm.I18n:collator;
 
-namespace Karm::i18n {
+namespace Karm::I18n {
 
-} // namespace Karm::i18n
+} // namespace Karm::I18n

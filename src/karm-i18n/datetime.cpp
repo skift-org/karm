@@ -1,5 +1,5 @@
-export module Karm.i18n:datetime;
+export module Karm.I18n:datetime;
 
-namespace Karm::i18n {
+namespace Karm::I18n {
 
-} // namespace Karm::i18n
+} // namespace Karm::I18n

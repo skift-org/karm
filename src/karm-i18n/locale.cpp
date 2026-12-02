@@ -1,10 +1,10 @@
-export module Karm.i18n:locale;
+export module Karm.I18n:locale;
 
 import Karm.Core;
 
 using namespace Karm::Literals;
 
-namespace Karm::i18n {
+namespace Karm::I18n {
 
 // https://www.rfc-editor.org/info/rfc5646/
 export struct LangTag {
@@ -15,7 +15,11 @@ export struct LangTag {
 export struct LangRange {
     String _str;
 
-    bool match(LangTag lang) {
+    Str str() const {
+        return _str;
+    }
+
+    bool match(LangTag lang) const {
         auto tag = iterSplit(lang._str, '-') | Collect<Vec<Str>>();
         auto ranges = iterSplit(_str, '-') | Collect<Vec<Str>>();
 
@@ -43,6 +47,12 @@ export struct LangRange {
 
         return true;
     }
+
+    bool operator==(LangRange const&) const = default;
+
+    void repr(Io::Emit& e) const {
+        e("{}", _str);
+    }
 };
 
-} // namespace Karm::i18n
+} // namespace Karm::I18n

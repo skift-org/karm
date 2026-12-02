@@ -1,5 +1,5 @@
-export module Karm.i18n:list;
+export module Karm.I18n:list;
 
-namespace Karm::i18n {
+namespace Karm::I18n {
 
-} // namespace Karm::i18n
+} // namespace Karm::I18n

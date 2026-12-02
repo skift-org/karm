@@ -1,4 +1,4 @@
-export module Karm.i18n;
+export module Karm.I18n;
 
 export import :collator;
 export import :datetime;
