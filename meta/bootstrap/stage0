@@ -35,10 +35,13 @@ FILES=(
     src/karm-diag/*.cpp
     src/karm-tty/*.cpp
     src/karm-sh/*.cpp
+    src/karm-icu/*.cpp
+    src/karm-logger/*.cpp
+    src/karm-logger/posix/*.cpp
     src/karm-cli/*.cpp
     src/karm-debug/*.cpp
     src/karm-glob/*.cpp
-    src/utilities/shell/*.cpp
+    src/utilities/cutekit/*.cpp
 )
 PLAIN=()
 
