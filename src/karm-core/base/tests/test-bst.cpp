@@ -14,7 +14,7 @@ struct MyNode {
 };
 
 test$("bst-insert") {
-    Bst<MyNode> tree;
+    BsTree<MyNode> tree;
 
     Array nodes = {
         MyNode{.value = 5},
