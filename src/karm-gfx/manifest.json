@@ -8,6 +8,7 @@
         "karm-core",
         "karm-icc",
         "karm-ref",
+        "karm-a11y",
         "karm-gfx.pixels"
     ],
     "subdirs": [

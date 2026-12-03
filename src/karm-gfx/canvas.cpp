@@ -2,6 +2,7 @@ export module Karm.Gfx:canvas;
 
 import Karm.Core;
 import Karm.Math;
+import Karm.A11y;
 
 import :fill;
 import :filters;
@@ -69,6 +70,12 @@ export struct Canvas : Meta::NoCopy {
     virtual void skew(Math::Vec2f pos) {
         transform(Math::Trans2f::skew(pos));
     }
+
+    // MARK: A11y --------------------------------------------------------------
+
+    void pushMark(A11y::NodeId) {}
+
+    void popMark() {}
 
     // MARK: Path Operations ---------------------------------------------------
 
