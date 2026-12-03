@@ -6,6 +6,7 @@ import Karm.Logger;
 using namespace Karm;
 using namespace Karm::Literals;
 using namespace Karm::Re::Literals;
+using namespace Karm::Fmt::Literals;
 
 namespace Cutekit {
 
@@ -63,7 +64,7 @@ struct Tag {
         } else {
             tag.key = Symbol::from(s.token(
                 ('%'_re | Re::icuProperty(&Icu::Properties::idStart)) &
-                Re::zeroOrMore(('-'_re | Re::icuProperty(&Icu::Properties::idContinue)))
+                Re::zeroOrMore('-'_re | Re::icuProperty(&Icu::Properties::idContinue))
             ));
 
             if (not tag.key)
@@ -83,7 +84,7 @@ struct Tag {
         } else {
             tag.value = s.token(
                 Re::icuProperty(&Icu::Properties::idStart) &
-                Re::zeroOrMore(Re::icuProperty(&Icu::Properties::idContinue))
+                Re::zeroOrMore('-'_re | Re::icuProperty(&Icu::Properties::idContinue))
             );
         }
 
@@ -131,9 +132,26 @@ struct Tag {
 
 // MARK: Model -----------------------------------------------------------------
 
+struct Target {
+    Symbol id;
+
+    void repr(Io::Emit& e) const {
+        e("(target {})", id);
+    }
+};
+
+struct Model {
+    Vec<Target> targets;
+
+    void repr(Io::Emit& e) const {
+        e("(model {})", targets);
+    }
+};
+
 // MARK: Eval ------------------------------------------------------------------
 
 struct BuildContext {
+    Model& model;
     Ref::Url rootUrl;
     Ref::Url currUrl = rootUrl;
     Ref::Url externUrl = rootUrl / "externs"s;
@@ -145,23 +163,32 @@ struct BuildContext {
     }
 };
 
-Res<> evalImport(BuildContext& ctx, Str path);
+Res<> evalBuildImport(BuildContext& ctx, Str path);
+
+Res<> evalBuildTarget(BuildContext& ctx, Tag& expr) {
+    Target target;
+    target.id = Symbol::from(expr.value);
+    ctx.model.targets.pushBack(std::move(target));
+    return Ok();
+}
 
 Res<> evalBuild(BuildContext& ctx, Tag& expr) {
     for (auto& c : expr.children) {
         if (c.key == T_IMPORT)
-            try$(evalImport(ctx, c.value.str()));
-        else
+            try$(evalBuildImport(ctx, c.value.str()));
+        else if (c.key == T_TARGET) {
+            try$(evalBuildTarget(ctx, c));
+        } else
             logWarn("unknow directive {:#}", c.key);
     }
 
     return Ok();
 }
 
-Res<> evalImport(BuildContext& ctx, Str path) {
+Res<> evalBuildImport(BuildContext& ctx, Str path) {
     auto url = ctx.resolve(path);
     auto text = try$(Sys::readAllText(url));
-    auto expr = try$(Tag::parse(text));
+    auto expr = try$(Tag::parse(text).wrapErr("could not load {}"_f(url)));
     auto inner = ctx;
     inner.currUrl = url.parent(1);
     return evalBuild(inner, expr);
@@ -170,9 +197,13 @@ Res<> evalImport(BuildContext& ctx, Str path) {
 } // namespace Cutekit
 
 Async::Task<> entryPointAsync(Sys::Env& env, Async::CancellationToken) {
+    Cutekit::Model model;
     Cutekit::BuildContext ctx{
+        .model = model,
         .rootUrl = env.cwd()
     };
-    co_try$(Cutekit::evalImport(ctx, "build.ck"s));
+
+    co_try$(Cutekit::evalBuildImport(ctx, "build.ck"s));
+    Sys::println("{}", model);
     co_return Ok();
 }

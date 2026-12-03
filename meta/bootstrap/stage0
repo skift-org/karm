@@ -39,7 +39,6 @@ FILES=(
     src/karm-logger/*.cpp
     src/karm-logger/posix/*.cpp
     src/karm-cli/*.cpp
-    src/karm-debug/*.cpp
     src/karm-glob/*.cpp
     src/utilities/cutekit/*.cpp
 )
