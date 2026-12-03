@@ -5,7 +5,6 @@
     "description": "C/C++ frontend: lexer, preprocessor, parser and AST",
     "requires": [
         "karm-core",
-        "karm-gc",
         "karm-diag",
         "karm-ir"
     ]

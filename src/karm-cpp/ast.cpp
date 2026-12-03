@@ -1,7 +1,6 @@
 export module Karm.Cpp:ast;
 
 import Karm.Core;
-import Karm.Gc;
 
 namespace Karm::Cpp {
 
@@ -37,7 +36,9 @@ export struct LabelStmt : Stmt {};
 export struct ExprStmt : Stmt {};
 
 // https://eel.is/c++draft/stmt.block
-export struct BlockStmt : Stmt {};
+export struct BlockStmt : Stmt {
+    Vec<Box<Stmt>> statements;
+};
 
 // https://eel.is/c++draft/stmt.if
 export struct IfStmt : Stmt {};
@@ -110,15 +111,15 @@ export struct SimpleType : Type {
 };
 
 export struct PtrType : Type {
-    Gc::Ref<Type> type;
+    Box<Type> type;
 };
 
 export struct RefType : Type {
-    Gc::Ref<Type> type;
+    Box<Type> type;
 };
 
 export struct ArrayType : Type {
-    Gc::Ref<Type> type;
+    Box<Type> type;
     usize size;
 };
 
@@ -143,7 +144,7 @@ export struct EnumType : Type {
 export struct FuncType : Type {
     struct Argument {};
 
-    Gc::Ref<Type> ret;
+    Box<Type> ret;
 
     Vec<Argument> arguments;
 };
@@ -167,15 +168,15 @@ export struct Decl {
 };
 
 export struct TypeDecl : Decl {
-    Gc::Ref<Type> type;
+    Box<Type> type;
 };
 
 export struct VarDecl : Decl {
-    Gc::Ref<Type> type;
+    Box<Type> type;
 };
 
 export struct FuncDecl : Decl {
-    Gc::Ref<FuncType> type;
+    Box<FuncType> type;
 };
 
 } // namespace Karm::Cpp
