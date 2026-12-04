@@ -244,6 +244,13 @@ auto iterRunes(S const& slice) {
     return Iter{slice};
 }
 
+export auto countRunes(auto const& s) {
+    usize i = 0;
+    for (auto _ : iterRunes(s))
+        i++;
+    return i;
+}
+
 export template <StaticEncoding E>
 bool eqCi(_Str<E> a, _Str<E> b) {
     if (a.len() != b.len())
