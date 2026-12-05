@@ -179,10 +179,9 @@ export Expr auto trap(Expr auto expr, auto cb) {
 
 // MARK: Tokens ----------------------------------------------------------------
 
-/// Match nothing and return true.
 export constexpr Expr auto nothing() {
     return [](auto&) {
-        return true;
+        return false;
     };
 }
 

@@ -1,0 +1,9 @@
+{
+    "$schema": "https://schemas.cute.engineering/stable/cutekit.manifest.component.v1",
+    "id": "cpp-pproc",
+    "type": "exe",
+    "requires": [
+        "karm-sys",
+        "karm-cpp"
+    ]
+}

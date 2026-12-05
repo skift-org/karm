@@ -6,6 +6,7 @@
     "requires": [
         "karm-core",
         "karm-diag",
+        "karm-icu",
         "karm-ir"
     ]
 }
