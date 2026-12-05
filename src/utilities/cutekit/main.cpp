@@ -126,17 +126,25 @@ struct Tag {
     }
 
     void repr(Io::Emit& e) const {
-        e("(tag {} {} {})", key, value, children);
+        e("(tag {:#} {:#} {})", key, value, children);
     }
 };
 
 // MARK: Model -----------------------------------------------------------------
 
+enum struct TargetOptions {
+    EXECUTABLE = (1 << 0),
+    LIBRARY = (1 << 1),
+    _LEN,
+};
+
 struct Target {
     Symbol id;
+    Flags<TargetOptions> options;
+    Vec<Symbol> requires_;
 
     void repr(Io::Emit& e) const {
-        e("(target {})", id);
+        e("(target {} requires:{})", id, requires_);
     }
 };
 
@@ -165,9 +173,37 @@ struct BuildContext {
 
 Res<> evalBuildImport(BuildContext& ctx, Str path);
 
-Res<> evalBuildTarget(BuildContext& ctx, Tag& expr) {
+Res<> evalBuildRequire(BuildContext&, Str key, Tag&, Target& target) {
+    target.requires_.pushBack(Symbol::from(key));
+    return Ok();
+}
+
+Res<> evalBuildRequires(BuildContext& ctx, Tag& expr, Target& target) {
+    if (not expr.value) {
+        for (auto& c : expr.children)
+            try$(evalBuildRequire(ctx, c.key.str(), c, target));
+        return Ok();
+    }
+    return evalBuildRequire(ctx, expr.value.str(), expr, target);
+}
+
+Res<> evalBuildTarget(BuildContext& ctx, Tag& expr, Flags<TargetOptions> options) {
     Target target;
     target.id = Symbol::from(expr.value);
+    target.options = options;
+
+    for (auto& c : expr.children) {
+        if (c.key == T_EXECUTABLE) {
+            target.options.set(TargetOptions::EXECUTABLE);
+        } else if (c.key == T_LIBRARY or c.key == T_LIBRARBY) {
+            target.options.set(TargetOptions::LIBRARY);
+        } else if (c.key == T_REQUIRES) {
+            try$(evalBuildRequires(ctx, c, target));
+        } else {
+            return Error::invalidInput("unkown directive {:#}"_f(c.key));
+        }
+    }
+
     ctx.model.targets.pushBack(std::move(target));
     return Ok();
 }
@@ -176,9 +212,16 @@ Res<> evalBuild(BuildContext& ctx, Tag& expr) {
     for (auto& c : expr.children) {
         if (c.key == T_IMPORT)
             try$(evalBuildImport(ctx, c.value.str()));
-        else if (c.key == T_TARGET) {
-            try$(evalBuildTarget(ctx, c));
-        } else
+        else if (c.key == T_TARGET)
+            try$(evalBuildTarget(ctx, c, {TargetOptions::LIBRARY})
+                     .wrapErr("could not load {}"_f(c.value)));
+        else if (c.key == T_EXECUTABLE)
+            try$(evalBuildTarget(ctx, c, {TargetOptions::EXECUTABLE})
+                     .wrapErr("could not load {}"_f(c.value)));
+        else if (c.key == T_LIBRARY or c.key == T_LIBRARBY)
+            try$(evalBuildTarget(ctx, c, {TargetOptions::LIBRARY})
+                     .wrapErr("could not load {}"_f(c.value)));
+        else
             logWarn("unknow directive {:#}", c.key);
     }
 

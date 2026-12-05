@@ -1,4 +1,4 @@
-target cutekit {
+executable cutekit {
     requires {
         karm-sys
     }
