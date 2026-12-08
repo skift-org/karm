@@ -5,7 +5,7 @@
     "description": "Command line interface parsing library",
     "requires": [
         "karm-sys",
-        "karm-tty",
+        "karm-cli.esc",
         "karm-debug"
     ]
 }

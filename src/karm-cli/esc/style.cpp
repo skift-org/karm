@@ -2,13 +2,13 @@ module;
 
 #include <karm/macros>
 
-export module Karm.Tty:style;
+export module Karm.Cli.Esc:style;
 
 import Karm.Core;
 
 using namespace Karm::Literals;
 
-namespace Karm::Tty {
+namespace Karm::Cli {
 
 export enum Color {
     _COLOR_UNDEF = -1,
@@ -71,33 +71,26 @@ export struct Style {
             e("\x1b[0m"s);
         }
 
-        if (foreground != Karm::Tty::_COLOR_UNDEF) {
+        if (foreground != Karm::Cli::_COLOR_UNDEF)
             e("\x1b[{}m", foreground + 30);
-        }
 
-        if (background != Karm::Tty::_COLOR_UNDEF) {
+        if (background != Karm::Cli::_COLOR_UNDEF)
             e("\x1b[{}m", background + 40);
-        }
 
-        if (bold) {
+        if (bold)
             e("\x1b[1m"s);
-        }
 
-        if (underline) {
+        if (underline)
             e("\x1b[4m"s);
-        }
 
-        if (blink) {
+        if (blink)
             e("\x1b[5m"s);
-        }
 
-        if (reverse) {
+        if (reverse)
             e("\x1b[7m"s);
-        }
 
-        if (invisible) {
+        if (invisible)
             e("\x1b[8m"s);
-        }
 #endif
     }
 };
@@ -120,11 +113,11 @@ Styled<T> operator|(T inner, Color color) {
     return Styled<T>{inner, Style{.foreground = color}};
 }
 
-} // namespace Karm::Tty
+} // namespace Karm::Cli
 
 export template <typename T>
-struct Karm::Io::Formatter<Karm::Tty::Styled<T>> {
-    Formatter<Tty::Style> _styleFmt{};
+struct Karm::Io::Formatter<Karm::Cli::Styled<T>> {
+    Formatter<Cli::Style> _styleFmt{};
     Formatter<T> _innerFmt{};
 
     void parse(SScan& scan) {
@@ -135,7 +128,7 @@ struct Karm::Io::Formatter<Karm::Tty::Styled<T>> {
         }
     }
 
-    Res<> format(TextWriter& writer, Tty::Styled<T> const& val) {
+    Res<> format(TextWriter& writer, Cli::Styled<T> const& val) {
 #ifdef __ck_sys_terminal_ansi__
         try$(_styleFmt.format(writer, val._color));
         try$(_innerFmt.format(writer, val._inner));

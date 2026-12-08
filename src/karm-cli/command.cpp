@@ -8,7 +8,7 @@ import Karm.Core;
 import Karm.Debug;
 import Karm.Sys;
 import Karm.Ref;
-import Karm.Tty;
+import Karm.Cli.Esc;
 
 using namespace Karm::Literals;
 using namespace Karm::Re::Literals;
@@ -98,7 +98,7 @@ struct ValueParser<bool> {
         return w.writeStr("true|false"s);
     }
 
-    static Res<bool> parse(Cursor<Token>&) {
+    static Res<bool> parse(Karm::Cursor<Token>&) {
         return Ok(true);
     }
 };
@@ -117,7 +117,7 @@ struct ValueParser<T> {
         return Ok();
     }
 
-    static Res<T> parse(Cursor<Token>& c) {
+    static Res<T> parse(Karm::Cursor<Token>& c) {
         if (c.ended() or c->kind != Token::OPERAND)
             return Error::invalidInput("expected enum value");
 
@@ -133,7 +133,7 @@ struct ValueParser<isize> {
         return w.writeStr("integer"s);
     }
 
-    static Res<isize> parse(Cursor<Token>& c) {
+    static Res<isize> parse(Karm::Cursor<Token>& c) {
         if (c.ended() or c->kind != Token::OPERAND)
             return Error::other("missing value");
 
@@ -149,7 +149,7 @@ struct ValueParser<DataSize> {
         return w.writeStr("size"s);
     }
 
-    static Res<DataSize> parse(Cursor<Token>& c) {
+    static Res<DataSize> parse(Karm::Cursor<Token>& c) {
         if (c.ended() or c->kind != Token::OPERAND)
             return Error::other("missing value");
 
@@ -187,7 +187,7 @@ struct ValueParser<Str> {
         return w.writeStr("string"s);
     }
 
-    static Res<Str> parse(Cursor<Token>& c) {
+    static Res<Str> parse(Karm::Cursor<Token>& c) {
         if (c.ended() or c->kind != Token::OPERAND)
             return Error::other("expected string");
 
@@ -201,7 +201,7 @@ struct ValueParser<Ref::Uuid> {
         return w.writeStr("mime"s);
     }
 
-    static Res<Ref::Uuid> parse(Cursor<Token>& c) {
+    static Res<Ref::Uuid> parse(Karm::Cursor<Token>& c) {
         if (c.ended() or c->kind != Token::OPERAND)
             return Error::other("expected mime");
 
@@ -217,7 +217,7 @@ struct ValueParser<Ref::Mime> {
         return w.writeStr("mime"s);
     }
 
-    static Res<Ref::Mime> parse(Cursor<Token>& c) {
+    static Res<Ref::Mime> parse(Karm::Cursor<Token>& c) {
         if (c.ended() or c->kind != Token::OPERAND)
             return Error::other("expected mime");
 
@@ -231,7 +231,7 @@ struct ValueParser<Ref::Uti> {
         return w.writeStr("uti"s);
     }
 
-    static Res<Ref::Uti> parse(Cursor<Token>& c) {
+    static Res<Ref::Uti> parse(Karm::Cursor<Token>& c) {
         if (c.ended() or c->kind != Token::OPERAND)
             return Error::other("expected uti");
 
@@ -245,7 +245,7 @@ struct ValueParser<Ref::Path> {
         return w.writeStr("path"s);
     }
 
-    static Res<Ref::Path> parse(Cursor<Token>& c) {
+    static Res<Ref::Path> parse(Karm::Cursor<Token>& c) {
         if (c.ended() or c->kind != Token::OPERAND)
             return Error::other("expected path");
 
@@ -259,7 +259,7 @@ struct ValueParser<Ref::Url> {
         return w.writeStr("url"s);
     }
 
-    static Res<Ref::Url> parse(Cursor<Token>& c) {
+    static Res<Ref::Url> parse(Karm::Cursor<Token>& c) {
         if (c.ended() or c->kind != Token::OPERAND)
             return Error::other("expected url");
         return Ok(Ref::parseUrlOrPath(c.next().value, Sys::globalEnv().cwd()));
@@ -273,7 +273,7 @@ struct ValueParser<Vec<T>> {
         return w.writeStr("..."s);
     }
 
-    static Res<Vec<T>> parse(Cursor<Token>& c) {
+    static Res<Vec<T>> parse(Karm::Cursor<Token>& c) {
         Vec<T> values;
         while (not c.ended() and c->kind == Token::OPERAND)
             values.pushBack(try$(ValueParser<T>::parse(c)));
@@ -287,7 +287,7 @@ struct ValueParser<Opt<T>> {
         return ValueParser<T>::usage(w);
     }
 
-    static Res<Opt<T>> parse(Cursor<Token>& c) {
+    static Res<Opt<T>> parse(Karm::Cursor<Token>& c) {
         if (c.ended() or c->kind != Token::OPERAND)
             return Ok(NONE);
         return Ok(Some(try$(ValueParser<T>::parse(c))));
@@ -308,7 +308,7 @@ struct ValueParser<Union<Ts...>> {
         });
     }
 
-    static Res<Union<Ts...>> parse(Cursor<Token>& c) {
+    static Res<Union<Ts...>> parse(Karm::Cursor<Token>& c) {
         if (c.ended() or c->kind != Token::OPERAND)
             return Error::other("expected union");
 
@@ -344,7 +344,7 @@ export struct _OptionImpl {
 
     virtual ~_OptionImpl() = default;
 
-    virtual Res<> parse(Cursor<Token>& c) = 0;
+    virtual Res<> parse(Karm::Cursor<Token>& c) = 0;
 
     virtual Res<> usage(Io::TextWriter& w) {
         if (kind == OptionKind::OPTION) {
@@ -376,7 +376,7 @@ struct OptionImpl : _OptionImpl {
     ) : _OptionImpl(kind, shortName, std::move(longName), std::move(description)),
         value(std::move(defaultValue)) {}
 
-    Res<> parse(Cursor<Token>& c) override {
+    Res<> parse(Karm::Cursor<Token>& c) override {
         value = try$(ValueParser<T>::parse(c));
         return Ok();
     }
@@ -435,7 +435,7 @@ struct ValueParser<DebugFlagDescriptor> {
         return w.writeStr("<name>[=on|off]"s);
     }
 
-    static Res<DebugFlagDescriptor> parse(Cursor<Token>& c) {
+    static Res<DebugFlagDescriptor> parse(Karm::Cursor<Token>& c) {
         if (c.ended() or c->kind != Token::OPERAND)
             return Error::other("missing value");
 
@@ -478,8 +478,8 @@ static Res<bool> handleDescriptors(Debug::FlagType type, Slice<DebugFlagDescript
 
 // MARK: Command ---------------------------------------------------------------
 
-static constexpr Tty::Style TTY_TITLE = {.foreground = Tty::WHITE, .bold = true};
-static constexpr Tty::Style TTY_OPTION = {.foreground = Tty::WHITE};
+static constexpr Cli::Style TTY_TITLE = {.foreground = Cli::WHITE, .bold = true};
+static constexpr Cli::Style TTY_OPTION = {.foreground = Cli::WHITE};
 
 export struct Section {
     String title;
@@ -649,7 +649,7 @@ export struct Command : Meta::Pinned {
         return Ok();
     }
 
-    Res<bool> _parseOption(Cursor<Token>& c) {
+    Res<bool> _parseOption(Karm::Cursor<Token>& c) {
         bool found = false;
 
         for (auto& sec : _sections) {
@@ -675,7 +675,7 @@ export struct Command : Meta::Pinned {
         return Ok(found);
     }
 
-    Res<> _parseParams(Cursor<Token>& c) {
+    Res<> _parseParams(Karm::Cursor<Token>& c) {
         for (auto& sec : _sections) {
             for (auto& opt : sec.options) {
                 while (try$(_parseOption(c)))
@@ -698,18 +698,18 @@ export struct Command : Meta::Pinned {
         Vec<Token> tokens;
         for (usize i = 0; i < env.argsLen(); ++i)
             tokenize(env[i], tokens);
-        Cursor<Token> c = tokens;
+        Karm::Cursor<Token> c = tokens;
         return exec(c);
     }
 
     Res<> exec(Slice<Str> args) {
         Vec<Token> tokens;
         tokenize(args, tokens);
-        Cursor<Token> c = tokens;
+        Karm::Cursor<Token> c = tokens;
         return exec(c);
     }
 
-    Res<> exec(Cursor<Token>& c) {
+    Res<> exec(Karm::Cursor<Token>& c) {
         try$(_parseParams(c));
 
         if (_partial) {

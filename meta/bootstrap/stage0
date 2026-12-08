@@ -33,7 +33,7 @@ FILES=(
     src/karm-sys/posix/*.cpp
     src/karm-sys/epoll/*.cpp
     src/karm-diag/*.cpp
-    src/karm-tty/*.cpp
+    src/karm-cli.esc/*.cpp
     src/karm-sh/*.cpp
     src/karm-icu/*.cpp
     src/karm-logger/*.cpp

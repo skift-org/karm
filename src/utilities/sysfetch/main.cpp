@@ -1,6 +1,6 @@
 #include <karm/entry>
 
-import Karm.Tty;
+import Karm.Cli;
 import Karm.App;
 import Karm.Core;
 import Karm.Sys;
@@ -26,7 +26,7 @@ static Str const BLOCK = "███";
 namespace Sysfetch {
 
 auto title(Str text) {
-    return Io::format("{}{}", Tty::Cmd::forward(19), text | Tty::Style{.bold = true});
+    return Io::format("{}{}", Cli::Cursor::forward(19), text | Cli::Style{.bold = true});
 }
 
 Res<> dumpUserInfo() {
@@ -61,16 +61,16 @@ Res<> dumpCpusInfo() {
 }
 
 Res<> testAnsi() {
-    Sys::print("{}", Tty::Cmd::forward(19));
-    for (auto const c : Tty::DARK_COLORS) {
-        Sys::print("{}", BLOCK | Tty::Style{.foreground = c});
+    Sys::print("{}", Cli::Cursor::forward(19));
+    for (auto const c : Cli::DARK_COLORS) {
+        Sys::print("{}", BLOCK | Cli::Style{.foreground = c});
     }
 
     Sys::println("");
 
-    Sys::print("{}", Tty::Cmd::forward(19));
-    for (auto const c : Tty::LIGHT_COLORS) {
-        Sys::print("{}", BLOCK | Tty::Style{.foreground = c});
+    Sys::print("{}", Cli::Cursor::forward(19));
+    for (auto const c : Cli::LIGHT_COLORS) {
+        Sys::print("{}", BLOCK | Cli::Style{.foreground = c});
     }
 
     Sys::println("");
@@ -80,7 +80,7 @@ Res<> testAnsi() {
 
 Res<> dumpKindness() {
     Sys::println("");
-    Sys::print("{}", Tty::Cmd::forward(19));
+    Sys::print("{}", Cli::Cursor::forward(19));
     Sys::println("🏳️‍🌈{}", wholesome(Sys::now().val()));
 
     return Ok();
@@ -91,27 +91,27 @@ Res<> dumpKindness() {
 Async::Task<> entryPointAsync(Sys::Env&, Async::CancellationToken) {
     Res<> res = Ok();
 
-    Sys::println("{}", ART | Tty::Style{.foreground = Tty::BLUE});
-    Sys::print("{}", Tty::Cmd::up(12));
+    Sys::println("{}", ART | Cli::Style{.foreground = Cli::BLUE});
+    Sys::print("{}", Cli::Cursor::up(12));
 
     if (not(res = Sysfetch::dumpUserInfo())) {
-        Sys::errln("{}: {}", Sysfetch::title("User"), res.none().msg() | Tty::Style{.foreground = Tty::RED_LIGHT});
+        Sys::errln("{}: {}", Sysfetch::title("User"), res.none().msg() | Cli::Style{.foreground = Cli::RED_LIGHT});
     }
 
     if (not(res = Sysfetch::dumpSysInfo())) {
-        Sys::errln("{} {}", Sysfetch::title("System"), res.none().msg() | Tty::Style{.foreground = Tty::RED_LIGHT});
+        Sys::errln("{} {}", Sysfetch::title("System"), res.none().msg() | Cli::Style{.foreground = Cli::RED_LIGHT});
     }
 
     if (not(res = Sysfetch::dumpMemInfo())) {
-        Sys::errln("{}: {}", Sysfetch::title("Memory"), res.none().msg() | Tty::Style{.foreground = Tty::RED_LIGHT});
+        Sys::errln("{}: {}", Sysfetch::title("Memory"), res.none().msg() | Cli::Style{.foreground = Cli::RED_LIGHT});
     }
 
     if (not(res = Sysfetch::dumpCpusInfo())) {
-        Sys::errln("{}: {}", Sysfetch::title("CPUs"), res.none().msg() | Tty::Style{.foreground = Tty::RED_LIGHT});
+        Sys::errln("{}: {}", Sysfetch::title("CPUs"), res.none().msg() | Cli::Style{.foreground = Cli::RED_LIGHT});
     }
 
     if (not(res = Sysfetch::dumpKindness())) {
-        Sys::errln("{}: {}", Sysfetch::title("Kindness"), res.none().msg() | Tty::Style{.foreground = Tty::RED_LIGHT});
+        Sys::errln("{}: {}", Sysfetch::title("Kindness"), res.none().msg() | Cli::Style{.foreground = Cli::RED_LIGHT});
     }
 
     Sys::println("");

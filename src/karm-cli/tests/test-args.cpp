@@ -88,7 +88,7 @@ testAsync$("args-partial-command") {
     Array args = {"--header"s, "h"s, "-o"s, "out"s};
     Vec<Token> tokens;
     tokenize(args, tokens);
-    Cursor<Token> c = tokens;
+    Karm::Cursor<Token> c = tokens;
     co_try$(cmd.exec(c));
 
     if (not cmd)

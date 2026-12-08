@@ -1,4 +1,4 @@
-export module Karm.Tty;
+export module Karm.Cli.Esc;
 
 export import :cursor;
 export import :style;

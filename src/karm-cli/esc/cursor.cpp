@@ -1,10 +1,10 @@
-export module Karm.Tty:cursor;
+export module Karm.Cli.Esc:cursor;
 
 import Karm.Core;
 
-namespace Karm::Tty {
+namespace Karm::Cli {
 
-export struct Cmd {
+export struct Cursor {
     enum Type {
         SAVE,
         RESTORE,
@@ -32,150 +32,150 @@ export struct Cmd {
     int _row = 0;
     int _col = 0;
 
-    static Cmd save() {
+    static Cursor save() {
         return {SAVE};
     }
 
-    static Cmd restore() {
+    static Cursor restore() {
         return {RESTORE};
     }
 
-    static Cmd up(int count) {
+    static Cursor up(int count) {
         return {UP, count};
     }
 
-    static Cmd down(int count) {
+    static Cursor down(int count) {
         return {DOWN, count};
     }
 
-    static Cmd forward(int count) {
+    static Cursor forward(int count) {
         return {FORWARD, 0, count};
     }
 
-    static Cmd backward(int count) {
+    static Cursor backward(int count) {
         return {BACKWARD, 0, count};
     }
 
-    static Cmd nextline(int count) {
+    static Cursor nextline(int count) {
         return {NEXTLINE, count};
     }
 
-    static Cmd prevline(int count) {
+    static Cursor prevline(int count) {
         return {PREVLINE, count};
     }
 
-    static Cmd horizontal(int count) {
+    static Cursor horizontal(int count) {
         return {HORIZONTAL, 0, count};
     }
 
-    static Cmd position(int row, int col) {
+    static Cursor position(int row, int col) {
         return {POSITION, row, col};
     }
 
-    static Cmd hide() {
+    static Cursor hide() {
         return {HIDE};
     }
 
-    static Cmd show() {
+    static Cursor show() {
         return {SHOW};
     }
 
-    static Cmd clearDisplay() {
+    static Cursor clearDisplay() {
         return {CLEAR_DISPLAY};
     }
 
-    static Cmd clearDisplayAfter() {
+    static Cursor clearDisplayAfter() {
         return {CLEAR_DISPLAY_AFTER};
     }
 
-    static Cmd clearDisplayBefore() {
+    static Cursor clearDisplayBefore() {
         return {CLEAR_DISPLAY_BEFORE};
     }
 
-    static Cmd clearLine() {
+    static Cursor clearLine() {
         return {CLEAR_LINE};
     }
 
-    static Cmd clearLineAfter() {
+    static Cursor clearLineAfter() {
         return {CLEAR_LINE_AFTER};
     }
 
-    static Cmd clearLineBefore() {
+    static Cursor clearLineBefore() {
         return {CLEAR_LINE_BEFORE};
     }
 
     void repr([[maybe_unused]] Io::Emit& e) const {
 #ifdef __ck_sys_terminal_ansi__
         switch (_type) {
-        case Tty::Cmd::SAVE:
+        case SAVE:
             e("\x1b[s");
             break;
 
-        case Tty::Cmd::RESTORE:
+        case RESTORE:
             e("\x1b[u");
             break;
 
-        case Tty::Cmd::UP:
+        case UP:
             e("\x1b[{}A", _row);
             break;
 
-        case Tty::Cmd::DOWN:
+        case DOWN:
             e("\x1b[{}B", _row);
             break;
 
-        case Tty::Cmd::FORWARD:
+        case FORWARD:
             e("\x1b[{}C", _col);
             break;
 
-        case Tty::Cmd::BACKWARD:
+        case BACKWARD:
             e("\x1b[{}D", _col);
             break;
 
-        case Tty::Cmd::NEXTLINE:
+        case NEXTLINE:
             e("\x1b[{}E", _row);
             break;
 
-        case Tty::Cmd::PREVLINE:
+        case PREVLINE:
             e("\x1b[{}F", _row);
             break;
 
-        case Tty::Cmd::HORIZONTAL:
+        case HORIZONTAL:
             e("\x1b[{}G", _col);
             break;
 
-        case Tty::Cmd::POSITION:
+        case POSITION:
             e("\x1b[{};{}H", _row, _col);
             break;
 
-        case Tty::Cmd::HIDE:
+        case HIDE:
             e("\x1b[?25l");
             break;
 
-        case Tty::Cmd::SHOW:
+        case SHOW:
             e("\x1b[?25h");
             break;
 
-        case Tty::Cmd::CLEAR_DISPLAY:
+        case CLEAR_DISPLAY:
             e("\x1b[2J");
             break;
 
-        case Tty::Cmd::CLEAR_DISPLAY_AFTER:
+        case CLEAR_DISPLAY_AFTER:
             e("\x1b[J");
             break;
 
-        case Tty::Cmd::CLEAR_DISPLAY_BEFORE:
+        case CLEAR_DISPLAY_BEFORE:
             e("\x1b[1J");
             break;
 
-        case Tty::Cmd::CLEAR_LINE:
+        case CLEAR_LINE:
             e("\x1b[2K");
             break;
 
-        case Tty::Cmd::CLEAR_LINE_AFTER:
+        case CLEAR_LINE_AFTER:
             e("\x1b[K");
             break;
 
-        case Tty::Cmd::CLEAR_LINE_BEFORE:
+        case CLEAR_LINE_BEFORE:
             e("\x1b[1K");
             break;
 
@@ -186,4 +186,4 @@ export struct Cmd {
     }
 };
 
-} // namespace Karm::Tty
+} // namespace Karm::Cli

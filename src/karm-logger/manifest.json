@@ -6,7 +6,7 @@
     "requires": [
         "karm-logger.impl",
         "karm-core",
-        "karm-tty",
+        "karm-cli.esc",
         "karm-debug"
     ]
 }

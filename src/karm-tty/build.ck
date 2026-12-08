@@ -1,2 +1,0 @@
-target karm-tty {
-}

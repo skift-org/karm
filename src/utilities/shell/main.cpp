@@ -6,7 +6,6 @@ import Karm.Diag;
 import Karm.Sh;
 import Karm.Sys;
 import Karm.Ref;
-import Karm.Tty;
 
 using namespace Karm;
 using namespace Karm::Literals;
@@ -50,7 +49,7 @@ Async::Task<> entryPointAsync(Sys::Env& env, Async::CancellationToken) {
     }
 
     while (true) {
-        Sys::print("{} {} ", context.pwd | Tty::RESET, "$"s | Tty::Style{.foreground = Tty::BLUE, .bold = true});
+        Sys::print("{} {} ", context.pwd | Cli::RESET, "$"s | Cli::Style{.foreground = Cli::BLUE, .bold = true});
         auto line = co_try$(Io::readLine<Utf8>(Sys::in()));
 
         Diag::Collector collector;

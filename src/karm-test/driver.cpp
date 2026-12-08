@@ -3,7 +3,7 @@ export module Karm.Test:driver;
 import Karm.Core;
 import Karm.Sys;
 import Karm.Logger;
-import Karm.Tty;
+import Karm.Cli;
 import Karm.Glob;
 
 import :test;
@@ -12,12 +12,12 @@ using namespace Karm::Literals;
 
 namespace Karm::Test {
 
-static constexpr Tty::Style TTY_PASS = {.foreground = Tty::GREEN, .bold = true};
-static constexpr Tty::Style TTY_FAIL = {.foreground = Tty::RED, .bold = true};
-static constexpr Tty::Style TTY_XFAIL = {.foreground = Tty::CYAN, .bold = true};
-static constexpr Tty::Style TTY_XPASS = {.foreground = Tty::MAGENTA, .bold = true};
-static constexpr Tty::Style TTY_WARN = {.foreground = Tty::YELLOW, .bold = true};
-static constexpr Tty::Style TTY_NOTE = {.foreground = Tty::GRAY_DARK, .bold = true};
+static constexpr Cli::Style TTY_PASS = {.foreground = Cli::GREEN, .bold = true};
+static constexpr Cli::Style TTY_FAIL = {.foreground = Cli::RED, .bold = true};
+static constexpr Cli::Style TTY_XFAIL = {.foreground = Cli::CYAN, .bold = true};
+static constexpr Cli::Style TTY_XPASS = {.foreground = Cli::MAGENTA, .bold = true};
+static constexpr Cli::Style TTY_WARN = {.foreground = Cli::YELLOW, .bold = true};
+static constexpr Cli::Style TTY_NOTE = {.foreground = Cli::GRAY_DARK, .bold = true};
 
 export struct RunOptions {
     String glob = "*"s;
@@ -38,7 +38,7 @@ export struct Driver {
             if (not Glob::matchGlob(options.glob, test->name))
                 continue;
 
-            Sys::err("Running {}:{}: {}… ", test->sourceLocation.file | Tty::WHITE, test->sourceLocation.line, test->name | Tty::BLUE_LIGHT);
+            Sys::err("Running {}:{}: {}… ", test->sourceLocation.file | Cli::WHITE, test->sourceLocation.line, test->name | Cli::BLUE_LIGHT);
 
             auto result = co_await test->runAsync(*this, ct);
 

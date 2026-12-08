@@ -1,19 +1,19 @@
 export module Karm.Logger;
 
 import Karm.Core;
-import Karm.Tty;
+import Karm.Cli.Esc;
 import Karm.Debug;
 
 export import :_embed;
 
 namespace Karm {
 
-static constexpr Tty::Style TTY_LOCATION = {.foreground = Tty::GRAY_DARK, .bold = true};
+static constexpr Cli::Style TTY_LOCATION = {.foreground = Cli::GRAY_DARK, .bold = true};
 
 struct Level {
     isize value;
     char const* name;
-    Tty::Style style;
+    Cli::Style style;
 };
 
 struct Format {
@@ -29,12 +29,12 @@ struct Format {
     }
 };
 
-export constexpr Level YAP = {.value = -1, .name = "yappin'", .style = {.foreground = Tty::GREEN}};
-export constexpr Level DEBUG = {.value = 0, .name = "debug", .style = {.foreground = Tty::BLUE}};
-export constexpr Level INFO = {.value = 1, .name = "info", .style = {.foreground = Tty::GREEN}};
-export constexpr Level WARNING = {.value = 2, .name = "warn", .style = {.foreground = Tty::YELLOW}};
-export constexpr Level ERROR = {.value = 3, .name = "error", .style = {.foreground = Tty::RED}};
-export constexpr Level FATAL = {.value = 4, .name = "fatal", .style = {.foreground = Tty::RED, .bold = true}};
+export constexpr Level YAP = {.value = -1, .name = "yappin'", .style = {.foreground = Cli::GREEN}};
+export constexpr Level DEBUG = {.value = 0, .name = "debug", .style = {.foreground = Cli::BLUE}};
+export constexpr Level INFO = {.value = 1, .name = "info", .style = {.foreground = Cli::GREEN}};
+export constexpr Level WARNING = {.value = 2, .name = "warn", .style = {.foreground = Cli::YELLOW}};
+export constexpr Level ERROR = {.value = 3, .name = "error", .style = {.foreground = Cli::RED}};
+export constexpr Level FATAL = {.value = 4, .name = "fatal", .style = {.foreground = Cli::RED, .bold = true}};
 
 static auto debugLogLocation = Debug::Flag::debug("logger-location", "Show log statement filename and line number.");
 
@@ -62,7 +62,7 @@ void _log(Level level, Format fmt, Io::_Args& args) {
     if (debugLogLocation)
         _catch(Io::format(out, "{}: ", fmt.location | TTY_LOCATION));
     _catch(Io::_format(out, fmt.str, args));
-    _catch(Io::format(out, "{}{}", Tty::RESET, Io::LINE_ENDING));
+    _catch(Io::format(out, "{}{}", Cli::RESET, Io::LINE_ENDING));
 
     Logger::_Embed::loggerUnlock();
 }

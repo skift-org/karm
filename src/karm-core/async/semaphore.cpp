@@ -14,7 +14,6 @@ import :base.vec;
 namespace Karm::Async {
 
 export struct Semaphore {
-
     struct _Listener : Cancellable {
         LlItem<_Listener> item;
         usize _count;
@@ -125,7 +124,6 @@ export struct Semaphore {
     bool tryAcquire(usize count = 1) {
         if (_currentCount < count or not _listeners.empty())
             return false;
-
         _currentCount -= count;
         return true;
     }

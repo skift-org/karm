@@ -7,7 +7,6 @@
         "export-headers": "includes"
     },
     "requires": [
-        "karm-cli",
-        "karm-tty"
+        "karm-cli"
     ]
 }

@@ -5,19 +5,19 @@ module;
 export module Karm.Diag;
 
 import Karm.Core;
-import Karm.Tty;
+import Karm.Cli.Esc;
 import Karm.Ref;
 
 using namespace Karm::Literals;
 
 namespace Karm::Diag {
 
-static constexpr Tty::Style TTY_BOLD = {.bold = true};
-static constexpr Tty::Style TTY_ACCENT = {.foreground = Tty::BLUE, .bold = true};
-static constexpr Tty::Style TTY_ERROR = {.foreground = Tty::RED, .bold = true};
-static constexpr Tty::Style TTY_WARNING = {.foreground = Tty::YELLOW, .bold = true};
-static constexpr Tty::Style TTY_NOTE = {.foreground = Tty::CYAN, .bold = true};
-static constexpr Tty::Style TTY_HELP = {.foreground = Tty::GREEN, .bold = true};
+static constexpr Cli::Style TTY_BOLD = {.bold = true};
+static constexpr Cli::Style TTY_ACCENT = {.foreground = Cli::BLUE, .bold = true};
+static constexpr Cli::Style TTY_ERROR = {.foreground = Cli::RED, .bold = true};
+static constexpr Cli::Style TTY_WARNING = {.foreground = Cli::YELLOW, .bold = true};
+static constexpr Cli::Style TTY_NOTE = {.foreground = Cli::CYAN, .bold = true};
+static constexpr Cli::Style TTY_HELP = {.foreground = Cli::GREEN, .bold = true};
 
 // MARK: Diagnostic Level ------------------------------------------------------
 
@@ -30,7 +30,7 @@ export enum struct Level {
     _LEN,
 };
 
-static Tty::Style levelStyle(Level level) {
+static Cli::Style levelStyle(Level level) {
     switch (level) {
     case Level::ERROR:
         return TTY_ERROR;
@@ -45,7 +45,7 @@ static Tty::Style levelStyle(Level level) {
         return TTY_HELP;
 
     default:
-        return Tty::RESET;
+        return Cli::RESET;
     }
 }
 
@@ -213,14 +213,14 @@ export struct Renderer {
     void render(Io::TextWriter& writer, Diagnostic const& diag) const {
         Io::Emit e{writer};
 
-        auto styleReset = Tty::RESET;
+        auto styleReset = Cli::RESET;
 
         // Header: error[E0001]: message
         e("{}{}", levelStyle(diag.level), levelName(diag.level));
         if (diag.code.len() > 0) {
             e("[{}]", diag.code);
         }
-        e("{}: {}{}\n", Tty::RESET, TTY_BOLD, diag.message);
+        e("{}: {}{}\n", Cli::RESET, TTY_BOLD, diag.message);
         e("{}", styleReset);
 
         if (diag.labels.len() == 0) {
@@ -391,12 +391,12 @@ export struct SimpleRenderer {
         if (diag.code.len() > 0) {
             e("[{}]", diag.code);
         }
-        e("{}: {}{}\n", Tty::RESET, TTY_BOLD, diag.message);
-        e("{}", Tty::RESET);
+        e("{}: {}{}\n", Cli::RESET, TTY_BOLD, diag.message);
+        e("{}", Cli::RESET);
 
         if (diag.labels.len() > 0) {
             auto const& firstLabel = diag.labels[0];
-            e(" {}--> {}", TTY_ACCENT, Tty::RESET);
+            e(" {}--> {}", TTY_ACCENT, Cli::RESET);
 
             if (not _filename.is<None>()) {
                 e("{}:", _filename);
@@ -405,15 +405,15 @@ export struct SimpleRenderer {
         }
 
         for (auto const& note : diag.notes) {
-            e(" {}={}", TTY_ACCENT, Tty::RESET);
+            e(" {}={}", TTY_ACCENT, Cli::RESET);
             e(" {}note{}: {}{}\n", levelStyle(Level::NOTE),
-              Tty::RESET, note, Tty::RESET);
+              Cli::RESET, note, Cli::RESET);
         }
 
         if (auto const& [help] = diag.help) {
-            e(" {}={}", TTY_ACCENT, Tty::RESET);
+            e(" {}={}", TTY_ACCENT, Cli::RESET);
             e(" {}help{}: {}{}\n", levelStyle(Level::HELP),
-              Tty::RESET, help, Tty::RESET);
+              Cli::RESET, help, Cli::RESET);
         }
 
         e('\n');
