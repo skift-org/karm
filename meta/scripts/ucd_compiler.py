@@ -304,7 +304,7 @@ def propertyFor(descriptor: PropertyDescriptor) -> Property:
             return BoolProperty(descriptor)
         case ("Numeric", _):
             return NumericProperty(descriptor)
-        case (_, "BidiMirroringGlyph"):
+        case (_, "BidiMirroringGlyph" | "BidiPairedBracket"):
             return RuneProperty(descriptor)
         case _:
             return UnknowProperty(descriptor)
@@ -362,6 +362,7 @@ with open("src/karm-icu/ucd.cpp", "w") as out:
         property = propertyFor(descriptor)
         property.emitTable(database, out)
 
+    print("", file=out)
     print("export struct Properties {", file=out)
     print("    Rune _rune;\n", file=out)
     print("    static Properties of(Rune r) { return Properties(r); }\n", file=out)

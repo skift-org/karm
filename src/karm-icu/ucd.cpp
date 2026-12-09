@@ -1171,6 +1171,7 @@ export enum struct WordBreak {
 #include "defs/tables/bidi-mirrored.inc"
 #include "defs/tables/block.inc"
 #include "defs/tables/bidi-mirroring-glyph.inc"
+#include "defs/tables/bidi-paired-bracket.inc"
 #include "defs/tables/bidi-paired-bracket-type.inc"
 #include "defs/tables/cased.inc"
 #include "defs/tables/canonical-combining-class.inc"
@@ -1265,6 +1266,7 @@ export enum struct WordBreak {
 #include "defs/tables/white-space.inc"
 #include "defs/tables/xid-continue.inc"
 #include "defs/tables/xid-start.inc"
+
 export struct Properties {
     Rune _rune;
 
@@ -1306,7 +1308,9 @@ export struct Properties {
         return static_cast<Rune>(_BidiMirroringGlyphPages[(_BidiMirroringGlyphIndirect[_rune >> 8] << 8) + (_rune & 255)]);
     }
 
-    // TODO: Ignored property BidiPairedBracket
+    Rune bidiPairedBracket() const {
+        return static_cast<Rune>(_BidiPairedBracketPages[(_BidiPairedBracketIndirect[_rune >> 8] << 8) + (_rune & 255)]);
+    }
 
     BidiPairedBracketType bidiPairedBracketType() const {
         return static_cast<BidiPairedBracketType>(_BidiPairedBracketTypePages[(_BidiPairedBracketTypeIndirect[_rune >> 8] << 8) + (_rune & 255)]);
