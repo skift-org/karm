@@ -34,6 +34,7 @@ extern "C" char** environ;
 
 module Karm.Sys;
 
+import Karm.Crypto;
 import Karm.Core;
 import Karm.Ref;
 import Karm.Sys.Posix;
@@ -129,6 +130,115 @@ Res<Rc<Fd>> createErr() {
     return Ok(fd);
 }
 
+Res<Stat> stat(Ref::Url const& url) {
+    String str = try$(Posix::resolve(url)).str();
+    struct stat buf;
+    if (::stat(str.buf(), &buf) < 0)
+        return Posix::fromLastErrno();
+    return Ok(Posix::fromStat(buf));
+}
+
+Res<> rename(Ref::Url const& from, Ref::Url const& to) {
+    String fromStr = try$(Posix::resolve(from)).str();
+    String toStr = try$(Posix::resolve(to)).str();
+    if (::rename(fromStr.buf(), toStr.buf()) < 0)
+        return Posix::fromLastErrno();
+    return Ok();
+}
+
+Res<> touch(Ref::Url const& url, Opt<SystemTime> const& time) {
+    String str = try$(Posix::resolve(url)).str();
+    int fd = ::open(str.buf(), O_CLOEXEC | O_WRONLY | O_CREAT | O_NOCTTY | O_NONBLOCK, 0666);
+    if (fd < 0)
+        return Posix::fromLastErrno();
+    Defer _ = [&] {
+        close(fd);
+    };
+
+    struct timespec times[2];
+    if (time) {
+        auto ts = Posix::toTimespec(*time);
+        times[0] = times[1] = ts;
+    } else {
+        times[0] = times[1] = {0, UTIME_NOW};
+    }
+
+    if (::futimens(fd, times) < 0)
+        return Posix::fromLastErrno();
+    return Ok();
+}
+
+Res<> remove(Ref::Url const& url, Flags<RemoveOption> options) {
+    String str = try$(Posix::resolve(url)).str();
+    struct stat buf;
+    if (::stat(str.buf(), &buf) < 0)
+        return Posix::fromLastErrno();
+
+    if (S_ISDIR(buf.st_mode)) {
+        if (options.has({RemoveOption::DIRECTORY, RemoveOption::RECURSIVE})) {
+            if (::unlink(str.buf()) < 0)
+                return Posix::fromLastErrno();
+            return Ok();
+        }
+
+        if (options.has({RemoveOption::DIRECTORY})) {
+            if (::rmdir(str.buf()) < 0)
+                return Posix::fromLastErrno();
+            return Ok();
+        }
+
+        return Error::isADirectory();
+    }
+
+    if (options.has({RemoveOption::FILE})) {
+        if (::unlink(str.buf()) < 0)
+            return Posix::fromLastErrno();
+        return Ok();
+    }
+
+    return Error::notFound();
+}
+
+// MARK: Dir -------------------------------------------------------------------
+
+Ref::Url xdgDir(Str env, Str fallback) {
+    auto v = getenv(env.buf());
+    if (v)
+        return Ref::parseUrlOrPath(v, globalEnv().cwd());
+    return Ref::parseUrlOrPath("{}/{}"_f(getenv("HOME"), fallback), globalEnv().cwd());
+}
+
+Ref::Url dataHome() {
+    return xdgDir("XDG_DATA_HOME"s, ".local/share"s);
+}
+
+Vec<Ref::Url> dataDirs() {
+    return {dataHome()};
+}
+
+Ref::Url configHome() {
+    return xdgDir("XDG_CONFIG_HOME"s, ".config"s);
+}
+
+Vec<Ref::Url> configDirs() {
+    return {configHome()};
+}
+
+Ref::Url stateDir() {
+    return xdgDir("XDG_STATE_HOME"s, ".local/state"s);
+}
+
+Ref::Url cacheDir() {
+    return xdgDir("XDG_CACHE_HOME"s, ".cache"s);
+}
+
+Ref::Url runtimeDir() {
+    auto v = getenv("XDG_RUNTIME_HOME");
+    if (v)
+        return Ref::parseUrlOrPath(v, globalEnv().cwd());
+    return Ref::parseUrlOrPath("/run/user/{}"_f(getuid()), globalEnv().cwd());
+}
+
 Res<Vec<DirEntry>> readDir(Ref::Url const& url) {
     String str = try$(Posix::resolve(url)).str();
 
@@ -206,75 +316,6 @@ Res<Vec<Sys::DirEntry>> readDirOrCreate(Ref::Url const& url) {
         try$(createDir(url));
         return Ok(Vec<DirEntry>{});
     }
-}
-
-Res<Stat> stat(Ref::Url const& url) {
-    String str = try$(Posix::resolve(url)).str();
-    struct stat buf;
-    if (::stat(str.buf(), &buf) < 0)
-        return Posix::fromLastErrno();
-    return Ok(Posix::fromStat(buf));
-}
-
-Res<> rename(Ref::Url const& from, Ref::Url const& to) {
-    String fromStr = try$(Posix::resolve(from)).str();
-    String toStr = try$(Posix::resolve(to)).str();
-    if (::rename(fromStr.buf(), toStr.buf()) < 0)
-        return Posix::fromLastErrno();
-    return Ok();
-}
-
-Res<> touch(Ref::Url const& url, Opt<SystemTime> const& time) {
-    String str = try$(Posix::resolve(url)).str();
-    int fd = ::open(str.buf(), O_CLOEXEC | O_WRONLY | O_CREAT | O_NOCTTY | O_NONBLOCK, 0666);
-    if (fd < 0)
-        return Posix::fromLastErrno();
-    Defer _ = [&] {
-        close(fd);
-    };
-
-    struct timespec times[2];
-    if (time) {
-        auto ts = Posix::toTimespec(*time);
-        times[0] = times[1] = ts;
-    } else {
-        times[0] = times[1] = {0, UTIME_NOW};
-    }
-
-    if (::futimens(fd, times) < 0)
-        return Posix::fromLastErrno();
-    return Ok();
-}
-
-Res<> remove(Ref::Url const& url, Flags<RemoveOption> options) {
-    String str = try$(Posix::resolve(url)).str();
-    struct stat buf;
-    if (::stat(str.buf(), &buf) < 0)
-        return Posix::fromLastErrno();
-
-    if (S_ISDIR(buf.st_mode)) {
-        if (options.has({RemoveOption::DIRECTORY, RemoveOption::RECURSIVE})) {
-            if (::unlink(str.buf()) < 0)
-                return Posix::fromLastErrno();
-            return Ok();
-        }
-
-        if (options.has({RemoveOption::DIRECTORY})) {
-            if (::rmdir(str.buf()) < 0)
-                return Posix::fromLastErrno();
-            return Ok();
-        }
-
-        return Error::isADirectory();
-    }
-
-    if (options.has({RemoveOption::FILE})) {
-        if (::unlink(str.buf()) < 0)
-            return Posix::fromLastErrno();
-        return Ok();
-    }
-
-    return Error::notFound();
 }
 
 // MARK: Sockets ---------------------------------------------------------------
@@ -361,6 +402,20 @@ Res<Rc<Fd>> listenIpc(Ref::Url url) {
     return Ok(makeRc<Posix::Fd>(fd));
 }
 
+// MARK: Machine Id ------------------------------------------------------------
+
+Res<Box<u8[]>> machineId() {
+    return Ok(try$(Crypto::hexDecode(try$(readAllText("file:/etc/machine-id"_url)))).boxed());
+}
+
+Res<Box<u8[]>> bootId() {
+    return Error::notImplemented();
+}
+
+Res<Box<u8[]>> containerId() {
+    return Error::notImplemented();
+}
+
 // MARK: Time ------------------------------------------------------------------
 
 Duration fromTimeSpec(timespec const& ts) {
@@ -380,10 +435,26 @@ Instant instant() {
     return Instant::epoch() + fromTimeSpec(ts);
 }
 
-Duration uptime() {
+Duration upTime() {
     timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return fromTimeSpec(ts);
+}
+
+UtcTime bootTime() {
+    auto procStat = readAllText("file:/proc/stat"_url).expect("can't access /proc/stat");
+    Io::SScan s{procStat};
+
+    while (not s.ended()) {
+        if (s.skip("btime")) {
+            s.skip(Re::space());
+            auto btime = Io::atoi(s).expect("invalid btime record");
+            return UtcTime::epoch() + Duration::fromSecs(btime);
+        }
+        s.skip(Re::untilAndConsume("\n"_re | Re::eof()));
+    }
+
+    panic("btime record not found");
 }
 
 // MARK: Memory Management -----------------------------------------------------
@@ -493,7 +564,7 @@ Res<> populate(MemInfo& infos) {
 }
 
 Res<> populate(Vec<Cpu>& cpus) {
-    auto procStat = try$(Sys::readAllText("file:/proc/stat"_url));
+    auto procStat = try$(readAllText("file:/proc/stat"_url));
     Io::SScan s{procStat};
 
     while (not s.ended()) {
@@ -694,8 +765,12 @@ Res<Tuple<Rc<Process>, Rc<Fd>>> spawnPty(Command const& cmd) {
     );
 }
 
-Res<Rc<Process>> openProcess(usize id) {
-    return Ok(makeRc<Posix::Process>(id));
+ProcessId currentProcessId() {
+    return ProcessId{getpid()};
+}
+
+Res<Rc<Process>> openProcess(ProcessId id) {
+    return Ok(makeRc<Posix::Process>(id.value()));
 }
 
 Res<Vec<Rc<Process>>> listProcess() {
@@ -729,6 +804,12 @@ Res<> sleepUntil(Instant) {
 Res<> exit(i32 res) {
     ::exit(res);
     return Error::other("reached the afterlife");
+}
+
+// MARK: Threads ---------------------------------------------------------------
+
+ThreadId currentThreadId() {
+    return ThreadId{gettid()};
 }
 
 // MARK: Addr ------------------------------------------------------------------

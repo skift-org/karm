@@ -19,7 +19,7 @@ export struct ProcessStat : Sys::ProcessStat {
         (void)what;
         auto pz = Sys::pageSize();
 
-        auto statusStr = try$(Sys::readAllText("file:/proc"_url / Io::toStr(id) / "status"));
+        auto statusStr = try$(Sys::readAllText("file:/proc"_url / Io::toStr(id.value()) / "status"));
         Io::SScan s{statusStr};
 
         while (not s.ended()) {
@@ -57,7 +57,7 @@ export struct ProcessStat : Sys::ProcessStat {
             }
         }
 
-        auto statm = try$(Sys::readAllText("file:/proc"_url / Io::toStr(id) / "statm"));
+        auto statm = try$(Sys::readAllText("file:/proc"_url / Io::toStr(id.value()) / "statm"));
         s = statm.str();
 
         (void)Io::atou(s).unwrapOr(0); // size
@@ -67,7 +67,7 @@ export struct ProcessStat : Sys::ProcessStat {
         s.eat(Re::space());
         virtualMemory = Io::atou(s).unwrapOr(0) * pz; // shared
 
-        auto stat = try$(Sys::readAllText("file:/proc"_url / Io::toStr(id) / "stat"));
+        auto stat = try$(Sys::readAllText("file:/proc"_url / Io::toStr(id.value()) / "stat"));
         s = statm.str();
 
         s.skip(Re::untilAndConsume(Re::space())); // pid
@@ -97,13 +97,13 @@ export struct Process : Sys::Process {
 
     Process(pid_t pid) : Sys::Process(), _pid(pid) {}
 
-    usize id() const override {
-        return _pid;
+    Sys::ProcessId id() const override {
+        return Sys::ProcessId{_pid};
     }
 
     Res<Rc<Sys::ProcessStat>> stat(Flags<ProcessStat::Option> what) override {
         auto stat = makeRc<ProcessStat>();
-        stat->id = _pid;
+        stat->id = Sys::ProcessId{_pid};
         try$(stat->refresh(what));
         return Ok(stat);
     }

@@ -15,6 +15,7 @@
     },
     "requires": [
         "karm-sys.async",
+        "karm-crypto",
         "unwind"
     ],
     "provides": [

@@ -831,6 +831,23 @@ struct Formatter<Box<T>> {
 };
 
 export template <typename T>
+struct Formatter<Box<T[]>> {
+    Formatter<Slice<T>> formatter;
+
+    void parse(SScan& scan) {
+        if constexpr (requires() {
+                          formatter.parse(scan);
+                      }) {
+            formatter.parse(scan);
+        }
+    }
+
+    Res<> format(TextWriter& writer, Box<T[]> const& val) {
+        return formatter.format(writer, Slice<T>{val});
+    }
+};
+
+export template <typename T>
 struct Formatter<Cow<T>> {
     Formatter<T> formatter;
 

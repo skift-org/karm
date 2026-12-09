@@ -207,7 +207,7 @@ export struct Database {
     Res<> loadSystemFonts() {
         auto bundles = try$(Sys::Bundle::installed());
         for (auto& bundle : bundles) {
-            auto maybeDir = Sys::Dir::open(bundle.url() / "public" / "fonts");
+            auto maybeDir = Sys::Dir::open(bundle.privateDir() / "public" / "fonts");
             if (not maybeDir)
                 continue;
 

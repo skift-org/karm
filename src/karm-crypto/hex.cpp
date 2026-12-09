@@ -11,9 +11,8 @@ using namespace Karm::Literals;
 namespace Karm::Crypto {
 
 export Res<> hexEncode(Bytes bytes, Io::TextWriter& out) {
-    for (auto b : bytes) {
+    for (auto b : bytes)
         try$(Io::format(out, "{:02x}"s, b));
-    }
     return Ok();
 }
 
@@ -25,8 +24,11 @@ export Res<String> hexEncode(Bytes bytes) {
 
 export Res<Vec<u8>> hexDecode(Io::SScan& s) {
     Vec<u8> out;
-    while (not s.ended())
+    s.skip(Re::space());
+    while (not s.ended()) {
         out.pushBack(try$(Io::atou(s.slice(2), {.base = 16}).okOr(Error::invalidInput("expected hex digits"))));
+        s.skip(Re::space());
+    }
     return Ok(std::move(out));
 }
 

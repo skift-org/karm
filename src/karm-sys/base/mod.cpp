@@ -51,4 +51,8 @@ export struct DirEntry {
     }
 };
 
+export using ProcessId = Distinct<i64, struct _ProcessIdTag>;
+
+export using ThreadId = Distinct<i64, struct _ThreadIdTag>;
+
 } // namespace Karm::Sys

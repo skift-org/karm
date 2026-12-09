@@ -2,7 +2,7 @@ module;
 
 #include <karm/macros>
 
-export module Karm.Sys:proc;
+export module Karm.Sys:process;
 
 import Karm.Sys.Base;
 import :_embed;
@@ -58,7 +58,7 @@ export struct ProcessStat {
 
     using enum Option;
 
-    usize id;
+    ProcessId id;
     String name;
     Vec<String> command;
     String executable;
@@ -77,15 +77,23 @@ export struct ProcessStat {
 };
 
 export struct Process {
-    static Res<Rc<Process>> open(usize id) {
+    static Res<Rc<Process>> open(ProcessId id) {
         return _Embed::openProcess(id);
+    }
+
+    static ProcessId currentId() {
+        return _Embed::currentProcessId();
+    }
+
+    static Rc<Process> current() {
+        return open(currentId()).expect();
     }
 
     static Res<Vec<Rc<Process>>> list() {
         return _Embed::listProcess();
     }
 
-    virtual usize id() const = 0;
+    virtual ProcessId id() const = 0;
 
     virtual ~Process() = default;
 

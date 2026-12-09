@@ -1,11 +1,10 @@
 {
     "$schema": "https://schemas.cute.engineering/stable/cutekit.manifest.component.v1",
-    "id": "karm-sys.urand",
+    "id": "karm-crypto.getentropy",
     "type": "lib",
     "enableIf": {
         "sys": [
-            "linux",
-            "freebsd"
+            "darwin"
         ]
     },
     "provides": [

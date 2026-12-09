@@ -7,7 +7,6 @@ export module Karm.Sys:info;
 import Karm.Core;
 import Karm.Ref;
 
-import :proc;
 import :_embed;
 
 namespace Karm::Sys {

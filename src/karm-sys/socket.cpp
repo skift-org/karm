@@ -8,7 +8,6 @@ import :_embed;
 import :addr;
 import :async;
 import :fd;
-import :proc;
 
 namespace Karm::Sys {
 

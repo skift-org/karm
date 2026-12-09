@@ -103,7 +103,7 @@ auto profileIcon(Opt<Icc::ProfileClass> profileClass) {
 Res<Vec<ProfileItem>> loadAll() {
     Vec<ProfileItem> profiles;
     for (auto& bundle : try$(Sys::Bundle::installed())) {
-        auto maybeDir = Sys::Dir::open(bundle.url() / "/public/color-profiles");
+        auto maybeDir = Sys::Dir::open(bundle.publicDir() / "/color-profiles");
         if (not maybeDir)
             continue;
         for (auto& entry : maybeDir.expect().entries()) {

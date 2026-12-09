@@ -14,8 +14,12 @@ export Instant instant() {
     return _Embed::instant();
 }
 
-export Duration uptime() {
-    return _Embed::uptime();
+export Duration upTime() {
+    return _Embed::upTime();
+}
+
+export UtcTime bootTime() {
+    return _Embed::bootTime();
 }
 
 export DateTime dateTime() {

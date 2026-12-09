@@ -29,11 +29,15 @@ export struct Bundle {
         return Ok(bundles);
     }
 
-    Ref::Url url() const {
+    Ref::Url privateDir() const {
         Ref::Url url;
         url.scheme = "bundle"_sym;
         url.host = Symbol::from(id);
         return url;
+    }
+
+    Ref::Url publicDir() const {
+        return privateDir() / "public";
     }
 };
 

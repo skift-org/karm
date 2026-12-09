@@ -39,12 +39,6 @@ export Res<Rc<Fd>> createOut();
 
 export Res<Rc<Fd>> createErr();
 
-export Res<Vec<DirEntry>> readDir(Ref::Url const& url);
-
-export Res<> createDir(Ref::Url const& url);
-
-export Res<Vec<DirEntry>> readDirOrCreate(Ref::Url const& url);
-
 export Res<Stat> stat(Ref::Url const& url);
 
 export Res<> rename(Ref::Url const& from, Ref::Url const& to);
@@ -52,6 +46,24 @@ export Res<> rename(Ref::Url const& from, Ref::Url const& to);
 export Res<> touch(Ref::Url const& url, Opt<SystemTime> const& time);
 
 export Res<> remove(Ref::Url const& url, Flags<RemoveOption> options);
+
+// MARK: Dir -------------------------------------------------------------------
+
+export Vec<Ref::Url> dataDirs();
+
+export Vec<Ref::Url> configDirs();
+
+export Ref::Url stateDir();
+
+export Ref::Url cacheDir();
+
+export Ref::Url runtimeDir();
+
+export Res<Vec<DirEntry>> readDir(Ref::Url const& url);
+
+export Res<> createDir(Ref::Url const& url);
+
+export Res<Vec<DirEntry>> readDirOrCreate(Ref::Url const& url);
 
 // MARK: Sockets ---------------------------------------------------------------
 
@@ -65,13 +77,23 @@ export Res<_Connected> connectIpc(Ref::Url url);
 
 export Res<Rc<Fd>> listenIpc(Ref::Url url);
 
+// MARK: Ids -------------------------------------------------------------------
+
+export Res<Box<u8[]>> machineId();
+
+export Res<Box<u8[]>> bootId();
+
+export Res<Box<u8[]>> containerId();
+
 // MARK: Time ------------------------------------------------------------------
 
 export SystemTime now();
 
 export Instant instant();
 
-export Duration uptime();
+export Duration upTime();
+
+export UtcTime bootTime();
 
 // MARK: Memory Management -----------------------------------------------------
 
@@ -99,7 +121,9 @@ export Res<> populate(Vec<UserInfo>&);
 
 // MARK: Process Management ----------------------------------------------------
 
-export Res<Rc<Process>> openProcess(usize id);
+export ProcessId currentProcessId();
+
+export Res<Rc<Process>> openProcess(ProcessId id);
 
 export Res<Vec<Rc<Process>>> listProcess();
 
@@ -112,6 +136,10 @@ export Res<> sleep(Duration);
 export Res<> sleepUntil(Instant);
 
 export Res<> exit(i32);
+
+// MARK: Thread Management -----------------------------------------------------
+
+export ThreadId currentThreadId();
 
 // MARK: Addr ------------------------------------------------------------------
 

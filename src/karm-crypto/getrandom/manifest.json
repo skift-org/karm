@@ -1,0 +1,14 @@
+{
+    "$schema": "https://schemas.cute.engineering/stable/cutekit.manifest.component.v1",
+    "id": "karm-crypto.getrandom",
+    "type": "lib",
+    "enableIf": {
+        "sys": [
+            "linux",
+            "freebsd"
+        ]
+    },
+    "provides": [
+        "karm-crypto.impl"
+    ]
+}
