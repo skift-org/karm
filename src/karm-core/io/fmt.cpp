@@ -527,6 +527,26 @@ struct Formatter<Le<T>> : Formatter<T> {
     }
 };
 
+// MARK: Distinct --------------------------------------------------------------
+
+export template <typename T, typename Tag>
+struct Formatter<Distinct<T, Tag>> {
+    Formatter<T> formatter;
+
+    void parse(SScan& scan) {
+        if constexpr (requires() {
+                          formatter.parse(scan);
+                      }) {
+            formatter.parse(scan);
+        }
+    }
+
+    Res<> format(TextWriter& writer, Distinct<T, Tag> const& val) {
+        return formatter.format(writer, val.value());
+    }
+};
+
+
 // MARK: Format Enums ----------------------------------------------------------
 
 export template <Meta::Enum T>
