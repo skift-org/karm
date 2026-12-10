@@ -20,7 +20,9 @@ module;
 
 #ifdef __ck_sys_freebsd__
 #    include <libutil.h>
+#    include <sys/thr.h>
 #elifdef __ck_sys_darwin__
+#    include <pthread.h>
 #    include <util.h>
 #else
 #    include <pty.h>
@@ -809,7 +811,18 @@ Res<> exit(i32 res) {
 // MARK: Threads ---------------------------------------------------------------
 
 ThreadId currentThreadId() {
-    return ThreadId{gettid()};
+#ifdef __ck_sys_darwin__
+    uint64_t tid;
+    pthread_threadid_np(NULL, &tid);
+#elifdef __ck_sys_linux__
+    pid_t tid = gettid();
+#elif defined(__ck_sys_freebsd__)
+    long tid;
+    thr_self(&tid);
+#else
+#    error "unsupported platform"
+#endif
+    return ThreadId{static_cast<i64>(tid)};
 }
 
 // MARK: Addr ------------------------------------------------------------------
