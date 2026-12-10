@@ -220,6 +220,27 @@ struct FindLast {
 export template <typename F>
 FindLast(F) -> FindLast<F>;
 
+// MARK: First -----------------------------------------------------------------
+
+export struct First {
+    constexpr auto pipe(auto&& iter) -> Opt<decltype(*iter.next())> {
+        while (auto value = iter.next())
+            return Some(*value);
+        return NONE;
+    }
+};
+
+// MARK: Last ------------------------------------------------------------------
+
+export struct Last {
+    constexpr auto pipe(auto&& iter) {
+        decltype(iter.next()) last = NONE;
+        while (auto value = iter.next())
+            last = value;
+        return last;
+    }
+};
+
 // MARK: Select ----------------------------------------------------------------
 
 export template <typename F>
@@ -246,7 +267,7 @@ struct Select {
     }
 };
 
-// MARK: Selecti -------------------------------------------------------------------
+// MARK: Selecti ---------------------------------------------------------------
 
 export template <typename F>
 struct Selecti {

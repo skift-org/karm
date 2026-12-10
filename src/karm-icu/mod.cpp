@@ -9,3 +9,4 @@ export import :normal;
 export import :punycode;
 export import :segmentation;
 export import :ucd;
+export import :script;

@@ -23,14 +23,14 @@ export enum struct TextEdge {
 
 // MARK: Grapheme Cluster Boundaries -------------------------------------------
 
-export enum struct GraphemeCluster {
+export enum struct GraphemeCluster : u8 {
     LEGACY,
     EXTENDED,
 
     _LEN,
 };
 
-export enum struct GraphemeBoundary {
+export enum struct GraphemeBoundary : u8 {
     YES,
     NO,
 

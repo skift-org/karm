@@ -14,7 +14,7 @@ namespace Karm::Icu {
 // Unicode line breaking algorithm
 // https://www.unicode.org/reports/tr14/tr14-55.html
 
-export enum struct LineBoundary {
+export enum struct LineBoundary : u8 {
     MANDATORY,
     ALLOWED,
     NO,

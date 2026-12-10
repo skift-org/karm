@@ -17,34 +17,23 @@ struct TextCell {
 };
 
 Async::Task<> entryPointAsync(Sys::Env&, Async::CancellationToken) {
-    Str text = "Grandma Zoë said “תודה רבה” 3 times and “شكرًا” twice to the café baker, shared 鯛焼き with her neighbor प्रिया, and the whole family 👨‍👩‍👧 waved 👋🏽 goodbye 🇯🇵.";
+    Str text =
+        // "Grandma Zoë said “תודה רבה” 3 times and “شكرًا” twice to the café baker, shared 鯛焼き with her neighbor प्रिया, and the whole family 👨‍👩‍👧 waved 👋🏽 goodbye 🇯🇵.";
+        "123 Hello (Ελληνικά abc) «Русский» 日本「カタカナ」です שלום (עולם) a\u0308 😀 नमस्ते। ok";
+
     Vec<TextCell> cells;
     Icu::GraphemeSegmenter segmenter = {};
     Icu::LineTailoring tailoring{.words = Icu::WordBreaking::NORMAL};
     Icu::LineSegmenter lineSegmenter = {tailoring};
+    Icu::ScriptSegmenter scriptSegmenter;
 
     for (auto rune : iterRunes(text)) {
         cells.pushBack({
             rune,
-            Icu::Properties::of(rune).script(),
+            scriptSegmenter.advance(rune),
             segmenter.advance(rune),
             lineSegmenter.advance(rune).current,
         });
-    }
-
-    Icu::Script previousScript = Icu::Script::LATIN;
-    for (auto& cell : cells) {
-        auto currentScript = cell.script;
-        if (currentScript == Icu::Script::INHERITED)
-            currentScript = previousScript;
-
-        // FIXME: This is not correct in all cases (see: https://www.unicode.org/reports/tr24/#Common)
-        //        Maybe implement https://github.com/ImageMagick/pango/blob/main/pango/pango-script.c
-        if (currentScript == Icu::Script::COMMON)
-            currentScript = previousScript;
-
-        cell.script = currentScript;
-        previousScript = currentScript;
     }
 
     Sys::println("result: {}", cells);
