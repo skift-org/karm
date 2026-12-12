@@ -1,3 +1,6 @@
+> [!NOTE]  
+> Project moved to https://codeberg.org/skift/karm
+
 <br/>
 <br/>
 <p align="center">
