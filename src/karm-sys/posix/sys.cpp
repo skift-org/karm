@@ -23,6 +23,7 @@ module;
 #    include <sys/thr.h>
 #elifdef __ck_sys_darwin__
 #    include <pthread.h>
+#    include <sys/sysctl.h>
 #    include <util.h>
 #else
 #    include <pty.h>
@@ -420,30 +421,36 @@ Res<Box<u8[]>> containerId() {
 
 // MARK: Time ------------------------------------------------------------------
 
-Duration fromTimeSpec(timespec const& ts) {
+Duration bridge(timespec const& ts) {
     auto usecs = (u64)ts.tv_sec * 1000000 + (u64)ts.tv_nsec / 1000;
+    return Duration::fromUSecs(usecs);
+}
+
+Duration bridge(timeval const& ts) {
+    auto usecs = (u64)ts.tv_sec * 1000000 + (u64)ts.tv_usec;
     return Duration::fromUSecs(usecs);
 }
 
 SystemTime now() {
     timespec ts;
     clock_gettime(CLOCK_REALTIME, &ts);
-    return SystemTime::epoch() + fromTimeSpec(ts);
+    return SystemTime::epoch() + bridge(ts);
 }
 
 Instant instant() {
     timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
-    return Instant::epoch() + fromTimeSpec(ts);
+    return Instant::epoch() + bridge(ts);
 }
 
 Duration upTime() {
     timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
-    return fromTimeSpec(ts);
+    return bridge(ts);
 }
 
 UtcTime bootTime() {
+#ifdef __ck_sys_linux__
     auto procStat = readAllText("file:/proc/stat"_url).expect("can't access /proc/stat");
     Io::SScan s{procStat};
 
@@ -457,6 +464,17 @@ UtcTime bootTime() {
     }
 
     panic("btime record not found");
+#elifdef __ck_sys_darwin__
+    struct timeval boottime;
+    int mib[2] = {CTL_KERN, KERN_BOOTTIME};
+    size_t size = sizeof(boottime);
+
+    if (0 != sysctl(mib, 2, &boottime, &size, NULL, 0))
+        panic("sysctl failed");
+    return UtcTime::epoch() + bridge(boottime);
+#else
+#    error "unsupported platform"
+#endif
 }
 
 // MARK: Memory Management -----------------------------------------------------
